@@ -1,4 +1,5 @@
 import { parse } from 'yaml';
+import { homepage } from './homepage.js';
 import { appJwt, client, verifySignature } from './github.js';
 import { defaults, evaluate, validateConfig, matches } from './budget.js';
 
@@ -40,7 +41,11 @@ export function statusDescription(result) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === '/' && req.method === 'GET') return new Response('Linegate: configurable line budgets for GitHub repositories. See https://github.com/TerastarLabs/linegate', {headers: {'content-type': 'text/plain; charset=utf-8'}});
+    if (url.pathname === '/' && ['GET', 'HEAD'].includes(req.method)) return new Response(req.method === 'HEAD' ? null : homepage, {headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+      'x-content-type-options': 'nosniff'
+    }});
     if (url.pathname !== '/webhook' || req.method !== 'POST') return new Response('Not found', {status: 404});
     const body = await req.text();
     if (!await verifySignature(env.WEBHOOK_SECRET, body, req.headers.get('x-hub-signature-256'))) return new Response('Bad signature', {status: 401});
