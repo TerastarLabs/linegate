@@ -14,6 +14,25 @@ export function matches(path, glob) {
   return new RegExp(`^${pattern}$`).test(path);
 }
 
+function bounds(value, label) {
+  const integer = n => Number.isSafeInteger(n) && n >= 0;
+  if (integer(value)) return {min: 0, max: value, display: String(value)};
+  if (!value || typeof value !== 'object' || Array.isArray(value) ||
+      !Object.keys(value).length || Object.keys(value).some(k => !['min', 'max'].includes(k)) ||
+      Object.values(value).some(n => !integer(n)))
+    throw new Error(`${label}: expected a nonnegative integer or a range with min and/or max`);
+  const {min = 0, max = Infinity} = value;
+  if (min > max) throw new Error(`${label}: min must not exceed max`);
+  return {min, max, display: `${min}..${max === Infinity ? 'unlimited' : max}`};
+}
+
+function checkBudget(value, count, label, errors) {
+  const {min, max, display} = bounds(value, label);
+  if (count < min) errors.push(`${label} budget below minimum by ${min - count}`);
+  if (count > max) errors.push(`${label} budget exceeded by ${count - max}`);
+  return display;
+}
+
 export function validateConfig(config) {
   if (!config || typeof config !== 'object' || !Array.isArray(config.groups) || !config.groups.length)
     throw new Error('config must contain a nonempty groups array');
@@ -25,9 +44,8 @@ export function validateConfig(config) {
       throw new Error(`${g.name}: paths must be nonempty repository-relative globs`);
     if ('optional' in g && typeof g.optional !== 'boolean') throw new Error(`${g.name}: optional must be boolean`);
     if ('perFile' in g && typeof g.perFile !== 'boolean') throw new Error(`${g.name}: perFile must be boolean`);
-    if (!Number.isSafeInteger(g.lines) || g.lines < 0) throw new Error(`${g.name}: lines must be a nonnegative integer`);
-    if ('mermaid' in g && g.mermaid !== null && (!Number.isSafeInteger(g.mermaid) || g.mermaid < 0))
-      throw new Error(`${g.name}: mermaid must be a nonnegative integer or null`);
+    bounds(g.lines, `${g.name}: lines`);
+    if ('mermaid' in g && g.mermaid !== null) bounds(g.mermaid, `${g.name}: mermaid`);
   }
   return config;
 }
@@ -81,9 +99,10 @@ export function evaluate(config, files) {
       const separate = Object.hasOwn(g, 'mermaid');
       const lines = separate ? total - mermaid : total;
       const name = g.perFile ? `${g.name} (${bucket[0].path})` : g.name;
-      report.push(`${name}: ${lines}/${g.lines} lines${separate ? `; Mermaid ${mermaid}/${g.mermaid ?? 'unlimited'}` : ''}`);
-      if (lines > g.lines) errors.push(`${name}: line budget exceeded by ${lines - g.lines}`);
-      if (separate && g.mermaid !== null && mermaid > g.mermaid) errors.push(`${name}: Mermaid budget exceeded by ${mermaid - g.mermaid}`);
+      const lineRange = checkBudget(g.lines, lines, `${name}: line`, errors);
+      const mermaidRange = separate && g.mermaid !== null
+        ? checkBudget(g.mermaid, mermaid, `${name}: Mermaid`, errors) : 'unlimited';
+      report.push(`${name}: ${lines}/${lineRange} lines${separate ? `; Mermaid ${mermaid}/${mermaidRange}` : ''}`);
     }
   }
   return {errors, report};

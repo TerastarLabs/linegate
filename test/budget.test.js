@@ -52,3 +52,27 @@ test('YAML config supports comments and separate Mermaid budgets; invalid YAML f
   config = 'groups: [broken';
   await assert.rejects(check(api, 'o/r', 'head'));
 });
+
+test('inclusive ranges enforce lower and upper bounds on combined files', () => {
+  const config = {groups: [{name: 'docs', paths: ['*.md'], lines: {min: 2, max: 3}}]};
+  for (const [count, failures] of [[0, 1], [1, 1], [2, 0], [3, 0], [4, 1]]) {
+    const files = [{path: 'a.md', text: 'x\n'.repeat(count)}];
+    assert.equal(evaluate(config, files).errors.length, failures, String(count));
+  }
+  assert.deepEqual(evaluate(config, [{path:'a.md', text:'a'}, {path:'b.md', text:'b'}]).errors, []);
+  config.groups[0].perFile = true;
+  assert.equal(evaluate(config, [{path:'a.md', text:'a'}, {path:'b.md', text:'b'}]).errors.length, 2);
+});
+
+test('open ranges, Mermaid ranges and invalid bounds', () => {
+  const group = {name:'docs', paths:['*.md'], lines:{min:1}, mermaid:{min:3, max:3}};
+  const files = [{path:'a.md', text:'hello\n```mermaid\na-->b\n```\n'}];
+  assert.deepEqual(evaluate({groups:[group]}, files).errors, []);
+  group.mermaid = {min:4};
+  assert.match(evaluate({groups:[group]}, files).errors[0], /Mermaid budget below minimum/);
+  group.mermaid = {max:2};
+  assert.match(evaluate({groups:[group]}, files).errors[0], /Mermaid budget exceeded/);
+  for (const lines of [{}, {min:3,max:2}, {min:-1}, {max:1.5}, {min:'1'}, {max:null}, {other:1}, []]) {
+    assert.throws(() => evaluate({groups:[{...group, lines}]}, files));
+  }
+});

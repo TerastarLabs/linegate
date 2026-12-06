@@ -15,11 +15,13 @@ groups:
     optional: true
   - name: specs
     paths: ["specs/**/*.md"]
-    lines: 2500
-    mermaid: 500
+    lines: {min: 500, max: 2500}
+    mermaid: {min: 0, max: 500}
 ```
 
 Each group's paths are repository-relative, case-sensitive globs: `*` matches within one path component, `**` matches across components, and `?` matches one character. Matching files are counted together unless `perFile` is true. Groups may overlap and are evaluated independently. By default an empty group fails; set `optional` to true to allow it.
+
+Budgets accept a number (a maximum) or an inclusive range such as `lines: {min: 500, max: 1000}`. Either bound can be omitted: `{min: 500}` has no maximum, and `{max: 1000}` has a minimum of zero. Bounds must be nonnegative integers, with `min <= max`. Ranges apply to the group's combined count, or to each matched file when `perFile` is true. Optional groups with no matching files are skipped even when a minimum is configured.
 
 `lines` counts all lines unless `mermaid` is present. With `mermaid`, fenced Mermaid blocks, including their fences, are counted separately against that limit. Set `mermaid` to `null` for an unlimited Mermaid budget. Blank lines count, and a final newline does not add a line. When Mermaid is counted separately, unclosed fenced blocks fail the check. Files must be UTF-8 regular files and at most 1 MB each. The check fails if GitHub returns an incomplete repository tree.
 
