@@ -29,9 +29,11 @@ Config and files are read from the PR head commit. Consequently, a PR can propos
 
 ## Deploy and install
 
+The TerastarLabs Worker is deployed at **https://linegate.terastar.net/**, with webhook **https://linegate.terastar.net/webhook**. GitHub App registration and installation are still pending.
+
 1. Register a GitHub App with **Contents: read**, **Commit statuses: read and write**, and the **Pull request** event. Set its webhook to `https://YOUR-WORKER/webhook` and create a random webhook secret. Install it on the repositories to check.
 2. Convert the app's private key to PKCS#8 (`openssl pkcs8 -topk8 -nocrypt -in downloaded.pem -out app.pkcs8.pem`). Keep the key and secret outside the repository.
-3. Configure the Worker account and route in `wrangler.jsonc`. Deploy with `npm run deploy`, then set `APP_ID`, `PRIVATE_KEY` and `WEBHOOK_SECRET` with `npx wrangler secret put`.
+3. The checked-in `wrangler.jsonc` targets the TerastarLabs account and `linegate.terastar.net`. For a separate instance, replace the account ID and route before deploying. Deploy with `npm run deploy`, then set `APP_ID`, `PRIVATE_KEY` and `WEBHOOK_SECRET` with `npx wrangler secret put`.
 4. Open or update a pull request and verify the **Line budget** status. Require that status from the Linegate app in a ruleset if it should block merges.
 
 A failing commit status shows the number of errors and the first error, limited to 140 characters. The complete per-group report is available in the webhook delivery response in the app’s Advanced settings. Redelivering an event re-evaluates the same commit and posts another status.
