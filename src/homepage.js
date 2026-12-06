@@ -37,7 +37,7 @@ export const homepage = `<!doctype html>
   <div class="eyebrow">Line budgets for agent instructions and specs</div>
   <h1>Keep agent docs on a budget.</h1>
   <p class="intro">Instructions grow. Specs sprawl. Linegate gives your team a shared limit and checks every pull request, so the next addition starts with a decision about what deserves the space.</p>
-  <div class="actions"><a class="button" href="https://github.com/TerastarLabs/linegate#configuration">Define your budget</a><a href="https://github.com/TerastarLabs/linegate#deploy-and-install">Setup guide</a></div>
+  <div class="actions"><a class="button" href="https://github.com/apps/terastarlabs-linegate/installations/new">Install on GitHub</a><a href="https://github.com/TerastarLabs/linegate#deploy-and-install">Setup guide</a></div>
   <section>
     <h2>Small instructions. Room for diagrams.</h2>
     <p>Start with one line for <code>CLAUDE.md</code> and 50 for each <code>AGENTS.md</code>. Add a YAML config to set budgets for your own files, share a budget across a directory, or give Mermaid diagrams their own allowance.</p>

@@ -29,7 +29,7 @@ Config and files are read from the PR head commit. Consequently, a PR can propos
 
 ## Deploy and install
 
-The TerastarLabs Worker is deployed at **https://linegate.terastar.net/**, with webhook **https://linegate.terastar.net/webhook**. GitHub App registration and installation are still pending.
+The TerastarLabs Worker is deployed at **https://linegate.terastar.net/**, with webhook **https://linegate.terastar.net/webhook**. Install [TerastarLabs Linegate](https://github.com/apps/terastarlabs-linegate/installations/new) on the repositories you want to check, then require **Line budget** from that app in your ruleset. Open or update a PR to trigger its first status.
 
 1. Register a GitHub App with **Contents: read**, **Commit statuses: read and write**, and the **Pull request** event. Set its webhook to `https://YOUR-WORKER/webhook` and create a random webhook secret. Install it on the repositories to check.
 2. Convert the app's private key to PKCS#8 (`openssl pkcs8 -topk8 -nocrypt -in downloaded.pem -out app.pkcs8.pem`). Keep the key and secret outside the repository.
