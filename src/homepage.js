@@ -64,6 +64,6 @@ groups:
     <p>Choose files with path patterns. Count them together or give each file its own budget. Set minimums where coverage matters and maximums where brevity matters.</p>
     <p>Linegate runs as a GitHub App on Cloudflare Workers. It reads repository contents and writes commit statuses. It never runs pull request code.</p>
   </section>
-  <footer><a href="https://github.com/TerastarLabs/linegate">Open source from TerastarLabs.</a> Also see <a href="https://ownergate.terastar.net/">OwnerGate</a> for code owner approval.</footer>
+  <footer><a href="https://github.com/TerastarLabs/linegate">Open source from TerastarLabs.</a> Also see <a href="https://ownergate.terastar.net/">Ownergate</a> for code owner approval.</footer>
 </main></body>
 </html>`;
