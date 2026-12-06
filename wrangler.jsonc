@@ -1,0 +1,7 @@
+{
+  "name": "linegate",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true }
+  // Set APP_ID, PRIVATE_KEY and WEBHOOK_SECRET using wrangler secret put.
+}
