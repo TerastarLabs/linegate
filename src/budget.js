@@ -14,8 +14,15 @@ export function matches(path, glob) {
   return new RegExp(`^${pattern}$`).test(path);
 }
 
+export const isSoftBudget = value => value !== null && typeof value === 'object' && ('soft' in value || 'hard' in value);
+
 function bounds(value, label) {
   const integer = n => Number.isSafeInteger(n) && n >= 0;
+  if (isSoftBudget(value)) {
+    if (Object.keys(value).some(k => !['soft', 'hard'].includes(k)) || !integer(value.soft) || !integer(value.hard) || value.soft > value.hard)
+      throw new Error(`${label}: soft and hard must be nonnegative integers with soft <= hard`);
+    return {soft: value.soft, hard: value.hard, display: `soft ${value.soft}, hard ${value.hard}`};
+  }
   if (integer(value)) return {min: 0, max: value, display: String(value)};
   if (!value || typeof value !== 'object' || Array.isArray(value) ||
       !Object.keys(value).length || Object.keys(value).some(k => !['min', 'max'].includes(k)) ||
@@ -26,11 +33,19 @@ function bounds(value, label) {
   return {min, max, display: `${min}..${max === Infinity ? 'unlimited' : max}`};
 }
 
-function checkBudget(value, count, label, errors) {
-  const {min, max, display} = bounds(value, label);
-  if (count < min) errors.push(`${label} budget below minimum by ${min - count}`);
-  if (count > max) errors.push(`${label} budget exceeded by ${count - max}`);
-  return display;
+function checkBudget(value, count, label, errors, baseline, touched) {
+  const limit = bounds(value, label);
+  if (isSoftBudget(value)) {
+    if (!touched) return `${limit.display}; unchanged`;
+    if (baseline === undefined) throw new Error(`${label}: soft/hard budgets require a base comparison`);
+    if (count > limit.hard) errors.push(`${label} budget exceeds hard limit ${limit.hard} by ${count - limit.hard}`);
+    else if (count > limit.soft && count > baseline)
+      errors.push(`${label} grew from ${baseline} to ${count}; reduce to soft limit ${limit.soft}`);
+  } else {
+    if (count < limit.min) errors.push(`${label} budget below minimum by ${limit.min - count}`);
+    if (count > limit.max) errors.push(`${label} budget exceeded by ${count - limit.max}`);
+  }
+  return limit.display;
 }
 
 export function validateConfig(config) {
@@ -80,29 +95,49 @@ export function countLines(text) {
   return {total: lines.length, mermaid};
 }
 
-export function evaluate(config, files) {
+function countBucket(bucket, separate) {
+  let total = 0, mermaid = 0;
+  for (const f of bucket) {
+    try {
+      if (separate) { const count = countLines(f.text); total += count.total; mermaid += count.mermaid; }
+      else { const lines = f.text === '' ? [] : f.text.split(/\r\n|\n|\r/); if (lines.at(-1) === '') lines.pop(); total += lines.length; }
+    } catch (e) { throw new Error(`${f.path}: ${e.message}`); }
+  }
+  return {lines: separate ? total - mermaid : total, mermaid};
+}
+
+export function evaluate(config, files, baseFiles) {
   validateConfig(config);
   const errors = [], report = [];
   for (const g of config.groups) {
-    const selected = files.filter(f => g.paths.some(p => matches(f.path, p)));
+    const select = list => list.filter(f => g.paths.some(p => matches(f.path, p)));
+    const selected = select(files);
+    const base = baseFiles === undefined ? undefined : select(baseFiles);
+    const soft = isSoftBudget(g.lines) || isSoftBudget(g.mermaid);
+    if (soft && base === undefined) throw new Error(`${g.name}: soft/hard budgets require a base comparison`);
+    // Compare paths and contents, including additions, deletions and renames.
+    const touched = base === undefined || selected.length !== base.length ||
+      selected.some(f => !base.some(b => b.path === f.path && b.text === f.text));
+    const onlySoft = isSoftBudget(g.lines) && (g.mermaid == null || isSoftBudget(g.mermaid));
+    if (!touched && onlySoft) { report.push(`${g.name}: unchanged; soft/hard budgets skipped`); continue; }
     if (!selected.length) { if (!g.optional) errors.push(`${g.name}: no files matched`); continue; }
     const buckets = g.perFile ? selected.map(f => [f]) : [selected];
     for (const bucket of buckets) {
-      let total = 0, mermaid = 0;
-      for (const f of bucket) {
-        try {
-          if (Object.hasOwn(g, 'mermaid')) { const count = countLines(f.text); total += count.total; mermaid += count.mermaid; }
-          else { const lines = f.text === '' ? [] : f.text.split(/\r\n|\n|\r/); if (lines.at(-1) === '') lines.pop(); total += lines.length; }
-        }
-        catch (e) { errors.push(`${f.path}: ${e.message}`); }
-      }
-      const separate = Object.hasOwn(g, 'mermaid');
-      const lines = separate ? total - mermaid : total;
       const name = g.perFile ? `${g.name} (${bucket[0].path})` : g.name;
-      const lineRange = checkBudget(g.lines, lines, `${name}: line`, errors);
-      const mermaidRange = separate && g.mermaid !== null
-        ? checkBudget(g.mermaid, mermaid, `${name}: Mermaid`, errors) : 'unlimited';
-      report.push(`${name}: ${lines}/${lineRange} lines${separate ? `; Mermaid ${mermaid}/${mermaidRange}` : ''}`);
+      const baseline = base === undefined ? undefined : g.perFile ? base.filter(f => f.path === bucket[0].path) : base;
+      const changed = g.perFile ? !baseline || baseline.length !== 1 || baseline[0].text !== bucket[0].text : touched;
+      if (!changed && onlySoft) { report.push(`${name}: unchanged; soft/hard budgets skipped`); continue; }
+      const separate = Object.hasOwn(g, 'mermaid');
+      try {
+        const counts = countBucket(bucket, separate);
+        const needsBaseline = (isSoftBudget(g.lines) && counts.lines > g.lines.soft && counts.lines <= g.lines.hard) ||
+          (isSoftBudget(g.mermaid) && counts.mermaid > g.mermaid.soft && counts.mermaid <= g.mermaid.hard);
+        const before = baseline && changed && needsBaseline ? countBucket(baseline, separate) : undefined;
+        const lineRange = checkBudget(g.lines, counts.lines, `${name}: line`, errors, before?.lines ?? (baseline ? 0 : undefined), changed);
+        const mermaidRange = separate && g.mermaid !== null
+          ? checkBudget(g.mermaid, counts.mermaid, `${name}: Mermaid`, errors, before?.mermaid ?? (baseline ? 0 : undefined), changed) : 'unlimited';
+        report.push(`${name}: ${counts.lines}/${lineRange} lines${separate ? `; Mermaid ${counts.mermaid}/${mermaidRange}` : ''}`);
+      } catch (e) { errors.push(e.message); }
     }
   }
   return {errors, report};
