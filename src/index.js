@@ -1,8 +1,9 @@
+import { parse } from 'yaml';
 import { appJwt, client, verifySignature } from './github.js';
 import { defaults, evaluate, validateConfig, matches } from './budget.js';
 
 const context = 'Line budget';
-const configPath = '.github/linegate.json';
+const configPath = '.github/linegate.yaml';
 const enc = path => path.split('/').map(encodeURIComponent).join('/');
 const decode = b64 => new TextDecoder('utf-8', {fatal: true}).decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
 
@@ -16,7 +17,7 @@ export async function check(api, repo, sha) {
   if (entry) {
     if (entry.type !== 'blob' || entry.mode !== '100644' && entry.mode !== '100755') throw new Error('config must be a regular file');
     const blob = await api('GET', `${root}/git/blobs/${entry.sha}`);
-    config = validateConfig(JSON.parse(decode(blob.content)));
+    config = validateConfig(parse(decode(blob.content), { maxAliasCount: 0 }));
   }
   const paths = tree.tree.filter(e => config.groups.some(g => g.paths.some(p => matches(e.path, p))));
   const files = [];

@@ -4,15 +4,19 @@ Linegate is a GitHub App running on Cloudflare Workers. It checks configured lin
 
 ## Configuration
 
-Without `.github/linegate.json`, each `CLAUDE.md` has a one-line limit and each `AGENTS.md` has a 50-line limit, at any depth. Missing files are allowed. A config replaces these defaults entirely:
+Without `.github/linegate.yaml`, each `CLAUDE.md` has a one-line limit and each `AGENTS.md` has a 50-line limit, at any depth. Missing files are allowed. A config replaces these defaults entirely:
 
-```json
-{
-  "groups": [
-    {"name": "instructions", "paths": ["**/AGENTS.md"], "lines": 50, "perFile": true, "optional": true},
-    {"name": "specs", "paths": ["specs/**/*.md"], "lines": 2500, "mermaid": 500}
-  ]
-}
+```yaml
+groups:
+  - name: instructions
+    paths: ["**/AGENTS.md"]
+    lines: 50
+    perFile: true
+    optional: true
+  - name: specs
+    paths: ["specs/**/*.md"]
+    lines: 2500
+    mermaid: 500
 ```
 
 Each group's paths are repository-relative, case-sensitive globs: `*` matches within one path component, `**` matches across components, and `?` matches one character. Matching files are counted together unless `perFile` is true. Groups may overlap and are evaluated independently. By default an empty group fails; set `optional` to true to allow it.
@@ -32,4 +36,4 @@ A failed webhook delivery is visible in the app's Advanced settings and can be r
 
 ## Development
 
-Requires Node.js 24 or later. Run `npm test`. Tests use fake GitHub responses and do not replace an end-to-end check with an installed app.
+Requires Node.js 24 or later. Run `npm ci`, then `npm test`. Tests use fake GitHub responses and do not replace an end-to-end check with an installed app.

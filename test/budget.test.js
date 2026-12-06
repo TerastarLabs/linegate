@@ -35,3 +35,20 @@ test('check reads files at the commit and rejects incomplete tree', async () => 
   data['/repos/o/r/git/trees/tree?recursive=1'].truncated = true;
   await assert.rejects(check(api, 'o/r', 'abc'), /truncated/);
 });
+
+test('YAML config supports comments and separate Mermaid budgets; invalid YAML fails', async () => {
+  let config = '# Shared spec budget\ngroups:\n  - name: Specs\n    paths: ["specs/**/*.md"]\n    lines: 1\n    mermaid: null\n';
+  const api = async (_, path) => {
+    if (path.endsWith('/git/commits/head')) return {tree: {sha: 'tree'}};
+    if (path.endsWith('/git/trees/tree?recursive=1')) return {tree: [
+      {path: '.github/linegate.yaml', type: 'blob', mode: '100644', sha: 'config'},
+      {path: 'specs/a.md', type: 'blob', mode: '100644', sha: 'spec'}
+    ]};
+    if (path.endsWith('/git/blobs/config')) return {content: btoa(config)};
+    if (path.endsWith('/git/blobs/spec')) return {content: btoa('hello\n```mermaid\na-->b\n```\n')};
+    assert.fail(path);
+  };
+  assert.deepEqual((await check(api, 'o/r', 'head')).errors, []);
+  config = 'groups: [broken';
+  await assert.rejects(check(api, 'o/r', 'head'));
+});
