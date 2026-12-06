@@ -76,3 +76,15 @@ test('open ranges, Mermaid ranges and invalid bounds', () => {
     assert.throws(() => evaluate({groups:[{...group, lines}]}, files));
   }
 });
+
+test('documented glob edges and literal unsupported syntax', () => {
+  for (const [path, glob, expected] of [
+    ['file.md', '**/**', true], ['a/b/file.md', '**/**', true],
+    ['file.md', '**', true], ['a/b/file.md', '**', true],
+    ['specs/file.md', 'specs/**', true], ['other/file.md', 'specs/**', false],
+    ['a.md', '?.md', true], ['ab.md', '?.md', false],
+    ['aXmd', '*.md', false], ['a.md', '*.md', true],
+    ['a.md', '[ab].md', false], ['[ab].md', '[ab].md', true],
+    ['a.md', '{a,b}.md', false], ['{a,b}.md', '{a,b}.md', true]
+  ]) assert.equal(matches(path, glob), expected, `${path} / ${glob}`);
+});

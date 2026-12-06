@@ -19,7 +19,7 @@ groups:
     mermaid: {min: 0, max: 500}
 ```
 
-Each group's paths are repository-relative, case-sensitive globs: `*` matches within one path component, `**` matches across components, and `?` matches one character. Matching files are counted together unless `perFile` is true. Groups may overlap and are evaluated independently. By default an empty group fails; set `optional` to true to allow it.
+Each group's paths are repository-relative, case-sensitive globs: `*` matches within one path component, `**` matches across components, and `?` matches one character. Other glob syntax, including character classes, brace expansion, and backslash escapes, is not supported; those characters match literally. Matching files are counted together unless `perFile` is true. Groups may overlap and are evaluated independently. By default an empty group fails; set `optional` to true to allow it.
 
 Budgets accept a number (a maximum) or an inclusive range such as `lines: {min: 500, max: 1000}`. Either bound can be omitted: `{min: 500}` has no maximum, and `{max: 1000}` has a minimum of zero. Bounds must be nonnegative integers, with `min <= max`. Ranges apply to the group's combined count, or to each matched file when `perFile` is true. Optional groups with no matching files are skipped even when a minimum is configured.
 
@@ -33,6 +33,8 @@ Config and files are read from the PR head commit. Consequently, a PR can propos
 2. Convert the app's private key to PKCS#8 (`openssl pkcs8 -topk8 -nocrypt -in downloaded.pem -out app.pkcs8.pem`). Keep the key and secret outside the repository.
 3. Configure the Worker account and route in `wrangler.jsonc`. Deploy with `npm run deploy`, then set `APP_ID`, `PRIVATE_KEY` and `WEBHOOK_SECRET` with `npx wrangler secret put`.
 4. Open or update a pull request and verify the **Line budget** status. Require that status from the Linegate app in a ruleset if it should block merges.
+
+A failing commit status shows the number of errors and the first error, limited to 140 characters. The complete per-group report is available in the webhook delivery response in the app’s Advanced settings. Redelivering an event re-evaluates the same commit and posts another status.
 
 A failed webhook delivery is visible in the app's Advanced settings and can be redelivered. The Worker checks synchronously; large repositories may exceed Cloudflare's request limits because it fetches each matched file separately. Keep an existing check in place until Linegate is deployed, installed, and verified on the target repository.
 

@@ -4,7 +4,6 @@ import { defaults, evaluate, validateConfig, matches } from './budget.js';
 
 const context = 'Line budget';
 const configPath = '.github/linegate.yaml';
-const enc = path => path.split('/').map(encodeURIComponent).join('/');
 const decode = b64 => new TextDecoder('utf-8', {fatal: true}).decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
 
 export async function check(api, repo, sha) {
@@ -31,6 +30,13 @@ export async function check(api, repo, sha) {
   return evaluate(config, files);
 }
 
+export function statusDescription(result) {
+  if (!result.errors.length) return 'All line budgets passed';
+  const prefix = result.errors.length > 1 ? `${result.errors.length} errors: ` : '';
+  const description = prefix + result.errors[0];
+  return description.length > 140 ? description.slice(0, 139) + '…' : description;
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -48,8 +54,8 @@ export default {
     let result;
     try { result = await check(api, repo, sha); }
     catch (error) { result = {errors: [`Unable to check: ${error.message}`], report: []}; }
-    const description = result.errors.length ? result.errors[0] : 'All line budgets passed';
-    await api('POST', `/repos/${repo}/statuses/${sha}`, {state: result.errors.length ? 'failure' : 'success', context, description: description.slice(0, 140)});
+    const description = statusDescription(result);
+    await api('POST', `/repos/${repo}/statuses/${sha}`, {state: result.errors.length ? 'failure' : 'success', context, description});
     return new Response([...result.report, ...result.errors].join('\n') || description);
   }
 };
