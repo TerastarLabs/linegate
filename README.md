@@ -1,5 +1,7 @@
 # Linegate
 
+Coding agents keep adding to the Markdown they depend on (`CLAUDE.md`, `AGENTS.md`, spec files), and those files are loaded into the agent's context on every task. Linegate puts a line budget on them: when a pull request takes a file over its budget, the check fails, and the agent has to condense the file to pass. By default each `CLAUDE.md` gets one line, enough to point at `AGENTS.md`, which keeps instructions in one place instead of copied into both; Linegate counts lines and does not detect duplicated text.
+
 Linegate is a GitHub App running on Cloudflare Workers. It checks configured line budgets on pull request commits and publishes a `Line budget` commit status. It reads repository files through GitHub's API; it never executes pull request code.
 
 ## Configuration

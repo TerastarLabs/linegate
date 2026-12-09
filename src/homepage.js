@@ -4,7 +4,7 @@ export const homepage = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Linegate — Keep agent docs on a budget</title>
-  <meta name="description" content="Set line budgets for agent instructions and specs. Linegate checks every pull request, with YAML configuration and separate Mermaid budgets.">
+  <meta name="description" content="Coding agents keep adding to the Markdown they rely on. Linegate puts a line budget on CLAUDE.md, AGENTS.md, and specs, and fails the pull request check until an over-budget file is condensed.">
   <style>
     :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #edf2fb; background: #101722; }
     * { box-sizing: border-box; }
@@ -34,10 +34,16 @@ export const homepage = `<!doctype html>
 </head>
 <body><main>
   <header><a class="brand" href="/">TerastarLabs Linegate</a><a href="https://github.com/TerastarLabs/linegate">Source &amp; docs</a></header>
-  <div class="eyebrow">Line budgets for agent instructions and specs</div>
+  <div class="eyebrow">Line budgets that keep coding agents reined in</div>
   <h1>Keep agent docs on a budget.</h1>
-  <p class="intro">Instructions grow. Specs sprawl. Linegate gives your team a shared limit and checks every pull request, so the next addition starts with a decision about what deserves the space.</p>
+  <p class="intro">Coding agents keep adding to the Markdown they depend on: <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and spec files. Linegate puts a line budget on those files. When a pull request takes a file over its budget, the check fails, and the agent has to condense the file to get it passing again.</p>
   <div class="actions"><a class="button" href="https://github.com/apps/terastarlabs-linegate/installations/new">Install on GitHub</a><a href="https://github.com/TerastarLabs/linegate#deploy-and-install">Setup guide</a></div>
+  <section>
+    <h2>Every line is paid for on every task.</h2>
+    <p>Agents load these files into their context each time they start work, so every extra line is a cost paid on every task. Left alone, the files only grow: an agent adds a rule, then another, and the same instructions end up copied into both <code>CLAUDE.md</code> and <code>AGENTS.md</code>.</p>
+    <p>Linegate does not read for duplicates; it counts lines. By default it holds each <code>CLAUDE.md</code> to one line, enough to point at <code>AGENTS.md</code>, so instructions live in one place instead of two. Each <code>AGENTS.md</code> gets 50 lines.</p>
+    <p>The loop is simple: an agent opens a pull request, the <code>Line budget</code> status fails if a file is over, and the agent condenses the file until it passes. Pair it with <a href="https://ownergate.terastar.net/">Ownergate</a> so a code owner still approves what the agent changes.</p>
+  </section>
   <section>
     <h2>Small instructions. Room for diagrams.</h2>
     <p>Start with one line for <code>CLAUDE.md</code> and 50 for each <code>AGENTS.md</code>. Add a YAML config to set budgets for your own files, share a budget across a directory, or give Mermaid diagrams their own allowance.</p>
