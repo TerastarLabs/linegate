@@ -87,7 +87,7 @@ export function Homepage() {
               <p>Start with 50 lines per <code>AGENTS.md</code>. Each <code>CLAUDE.md</code> gets one line so it contains just <code>@AGENTS.md</code>, keeping instructions in one place. Set your own budgets for instructions, specs, and diagrams.</p>
             </section>
             <section>
-              <h2>A spec budget, based on Hermes Converse.</h2>
+              <h2>Keep your specs from growing out of control.</h2>
               <p>One shared 2,500-line budget across all specs, plus 250–500 lines of Mermaid diagrams.</p>
               <div class="code-example">
                 <div class="code-toolbar">
