@@ -17,6 +17,8 @@ const css = `
     h2 { font-size: 1.4rem; margin: 0 0 16px; }
     code { background: #202d40; border-radius: 4px; padding: 2px 5px; font-size: .95em; overflow-wrap: anywhere; }
     p, li { color: #bfccdf; }
+    pre { background: #182334; border: 1px solid #334055; border-radius: 12px; padding: 20px; overflow-x: auto; line-height: 1.5; }
+    pre code { background: none; padding: 0; overflow-wrap: normal; }
     footer { margin-top: 48px; color: #9cb0cf; }
     a:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
     @media (max-width: 540px) { header { margin-bottom: 48px; align-items: start; } main { padding-top: 28px; } }
@@ -50,6 +52,16 @@ export function Homepage() {
             <section>
               <h2>Less context. More focus.</h2>
               <p>Start with 50 lines per <code>AGENTS.md</code>. Each <code>CLAUDE.md</code> gets one line so it contains just <code>@AGENTS.md</code>, keeping instructions in one place. Set your own budgets for instructions, specs, and diagrams.</p>
+            </section>
+            <section>
+              <h2>A real budget: Hermes Converse.</h2>
+              <p>One shared 2,500-line budget across all specs. Mermaid diagrams don't count toward it.</p>
+              <pre><code>{`# .github/linegate.yaml
+groups:
+  - name: Specifications
+    paths: ["specs/**/*.md"]
+    lines: 2500
+    mermaid: null`}</code></pre>
             </section>
             <footer>No workflow files or repository secrets needed. <a href="https://github.com/TerastarLabs/linegate#configuration">Configure budgets</a> · <a href="https://github.com/TerastarLabs/linegate">Open source</a></footer>
           </main>
