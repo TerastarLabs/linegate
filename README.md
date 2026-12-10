@@ -1,8 +1,10 @@
 # Linegate
 
-Coding agents keep adding to the Markdown they depend on (`CLAUDE.md`, `AGENTS.md`, spec files), and those files are loaded into the agent's context on every task. Linegate puts a line budget on them: when a pull request takes a file over its budget, the check fails, and the agent has to condense the file to pass. By default each `CLAUDE.md` gets one line, enough to point at `AGENTS.md`, which keeps instructions in one place instead of copied into both; Linegate counts lines and does not detect duplicated text.
+Keep agent docs on a budget. Linegate checks line limits on pull requests. Require its **Line budget** status so over-budget files need trimming before they merge.
 
-Linegate is a GitHub App running on Cloudflare Workers. It checks configured line budgets on pull request commits and publishes a `Line budget` commit status. It reads repository files through GitHub's API; it never executes pull request code.
+By default, each `AGENTS.md` gets 50 lines and each `CLAUDE.md` gets one line to point there. Set your own budgets for instructions, specs, and diagrams.
+
+[Install on GitHub](https://github.com/apps/terastarlabs-linegate/installations/new) · [Setup guide](#deploy-and-install)
 
 ## Configuration
 
@@ -44,4 +46,4 @@ A failed webhook delivery is visible in the app's Advanced settings and can be r
 
 ## Development
 
-Requires Node.js 24 or later. Run `npm ci`, then `npm test`. Tests use fake GitHub responses and do not replace an end-to-end check with an installed app.
+Requires Node.js 24 or later. Run `npm ci`, then `npm test`. The homepage is a Hono JSX component in `src/homepage.tsx`. Tests use fake GitHub responses and do not replace an end-to-end check with an installed app.
