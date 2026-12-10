@@ -54,14 +54,14 @@ export function Homepage() {
               <p>Start with 50 lines per <code>AGENTS.md</code>. Each <code>CLAUDE.md</code> gets one line so it contains just <code>@AGENTS.md</code>, keeping instructions in one place. Set your own budgets for instructions, specs, and diagrams.</p>
             </section>
             <section>
-              <h2>A real budget: Hermes Converse.</h2>
-              <p>One shared 2,500-line budget across all specs. Mermaid diagrams don't count toward it.</p>
+              <h2>A spec budget, based on Hermes Converse.</h2>
+              <p>One shared 2,500-line budget across all specs, plus 250–500 lines of Mermaid diagrams.</p>
               <pre><code>{`# .github/linegate.yaml
 groups:
   - name: Specifications
     paths: ["specs/**/*.md"]
     lines: 2500
-    mermaid: null`}</code></pre>
+    mermaid: {min: 250, max: 500}`}</code></pre>
             </section>
             <footer>No workflow files or repository secrets needed. <a href="https://github.com/TerastarLabs/linegate#configuration">Configure budgets</a> · <a href="https://github.com/TerastarLabs/linegate">Open source</a></footer>
           </main>

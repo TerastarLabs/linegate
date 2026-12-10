@@ -10,7 +10,7 @@ By default, each `AGENTS.md` gets 50 lines. Each `CLAUDE.md` gets one line so it
 
 Without `.github/linegate.yaml`, each `CLAUDE.md` has a one-line limit and each `AGENTS.md` has a 50-line limit, at any depth. Missing files are allowed. A config replaces these defaults entirely:
 
-Hermes Converse uses one shared 2,500-line budget across all specs, with Mermaid diagrams excluded from that count:
+Based on Hermes Converse’s shared spec budget, this example allows 2,500 lines of prose and requires 250–500 lines of Mermaid diagrams across all specs:
 
 ```yaml
 # .github/linegate.yaml
@@ -18,7 +18,7 @@ groups:
   - name: Specifications
     paths: ["specs/**/*.md"]
     lines: 2500
-    mermaid: null
+    mermaid: {min: 250, max: 500}
 ```
 
 Each group's paths are repository-relative, case-sensitive globs: `*` matches within one path component, `**` matches across components, and `?` matches one character. Other glob syntax, including character classes, brace expansion, and backslash escapes, is not supported; those characters match literally. Matching files are counted together unless `perFile` is true. Groups may overlap and are evaluated independently. By default an empty group fails; set `optional` to true to allow it.
