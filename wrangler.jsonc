@@ -4,6 +4,9 @@
   "routes": [{ "pattern": "linegate.terastar.net", "custom_domain": true }],
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Workers Builds runs `wrangler preview` on non-main branches; previews get no production secrets.
+  "previews": {},
+  "preview_urls": true
   // Set APP_ID, PRIVATE_KEY and WEBHOOK_SECRET using wrangler secret put.
 }
