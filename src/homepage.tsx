@@ -49,7 +49,7 @@ export function Homepage() {
             </div>
             <section>
               <h2>Less context. More focus.</h2>
-              <p>Start with 50 lines per <code>AGENTS.md</code> and one line per <code>CLAUDE.md</code> to point there. Set your own budgets for instructions, specs, and diagrams.</p>
+              <p>Start with 50 lines per <code>AGENTS.md</code>. Each <code>CLAUDE.md</code> gets one line so it contains just <code>@AGENTS.md</code>, keeping instructions in one place. Set your own budgets for instructions, specs, and diagrams.</p>
             </section>
             <footer>No workflow files or repository secrets needed. <a href="https://github.com/TerastarLabs/linegate#configuration">Configure budgets</a> · <a href="https://github.com/TerastarLabs/linegate">Open source</a></footer>
           </main>

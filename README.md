@@ -2,7 +2,7 @@
 
 Keep agent docs on a budget. Linegate checks line limits on pull requests. Require its **Line budget** status so over-budget files need trimming before they merge.
 
-By default, each `AGENTS.md` gets 50 lines and each `CLAUDE.md` gets one line to point there. Set your own budgets for instructions, specs, and diagrams.
+By default, each `AGENTS.md` gets 50 lines. Each `CLAUDE.md` gets one line so it contains just `@AGENTS.md`, keeping instructions in one place. Set your own budgets for instructions, specs, and diagrams.
 
 [Install on GitHub](https://github.com/apps/terastarlabs-linegate/installations/new) · [Setup guide](#deploy-and-install)
 
