@@ -1,5 +1,5 @@
 import { parse } from 'yaml';
-import { homepage } from './homepage.js';
+import { Homepage, copyScript } from './homepage.tsx';
 import { appJwt, client, verifySignature } from './github.js';
 import { defaults, evaluate, validateConfig, matches } from './budget.js';
 
@@ -41,9 +41,13 @@ export function statusDescription(result) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname === '/' && ['GET', 'HEAD'].includes(req.method)) return new Response(req.method === 'HEAD' ? null : homepage, {headers: {
+    if (url.pathname === '/copy.js' && ['GET', 'HEAD'].includes(req.method)) return new Response(req.method === 'HEAD' ? null : copyScript, {headers: {
+      'content-type': 'text/javascript; charset=utf-8',
+      'x-content-type-options': 'nosniff'
+    }});
+    if (url.pathname === '/' && ['GET', 'HEAD'].includes(req.method)) return new Response(req.method === 'HEAD' ? null : Homepage().toString(), {headers: {
       'content-type': 'text/html; charset=utf-8',
-      'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+      'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
       'x-content-type-options': 'nosniff'
     }});
     if (url.pathname !== '/webhook' || req.method !== 'POST') return new Response('Not found', {status: 404});

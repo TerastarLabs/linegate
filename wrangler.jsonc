@@ -3,6 +3,7 @@
   "account_id": "aa865722610003422984a7f47a4a5895",
   "routes": [{ "pattern": "linegate.terastar.net", "custom_domain": true }],
   "main": "src/index.js",
+  "tsconfig": "tsconfig.json",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
   // Workers Builds runs `wrangler preview` on non-main branches; previews get no production secrets.

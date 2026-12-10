@@ -1,22 +1,24 @@
 # Linegate
 
-Linegate is a GitHub App running on Cloudflare Workers. It checks configured line budgets on pull request commits and publishes a `Line budget` commit status. It reads repository files through GitHub's API; it never executes pull request code.
+Keep agent docs on a budget. Linegate checks line limits on pull requests. Require its **Line budget** status so over-budget files need trimming before they merge.
+
+By default, each `AGENTS.md` gets 50 lines. Each `CLAUDE.md` gets one line so it contains just `@AGENTS.md`, keeping instructions in one place. Set your own budgets for instructions, specs, and diagrams.
+
+[Install on GitHub](https://github.com/apps/terastarlabs-linegate/installations/new) · [Setup guide](#deploy-and-install)
 
 ## Configuration
 
 Without `.github/linegate.yaml`, each `CLAUDE.md` has a one-line limit and each `AGENTS.md` has a 50-line limit, at any depth. Missing files are allowed. A config replaces these defaults entirely:
 
+Based on Hermes Converse’s shared spec budget, this example allows 2,500 lines of prose and requires 250–500 lines of Mermaid diagrams across all specs:
+
 ```yaml
+# .github/linegate.yaml
 groups:
-  - name: instructions
-    paths: ["**/AGENTS.md"]
-    lines: 50
-    perFile: true
-    optional: true
-  - name: specs
+  - name: Specifications
     paths: ["specs/**/*.md"]
-    lines: {min: 500, max: 2500}
-    mermaid: {min: 0, max: 500}
+    lines: 2500
+    mermaid: {min: 250, max: 500}
 ```
 
 Each group's paths are repository-relative, case-sensitive globs: `*` matches within one path component, `**` matches across components, and `?` matches one character. Other glob syntax, including character classes, brace expansion, and backslash escapes, is not supported; those characters match literally. Matching files are counted together unless `perFile` is true. Groups may overlap and are evaluated independently. By default an empty group fails; set `optional` to true to allow it.
@@ -42,4 +44,4 @@ A failed webhook delivery is visible in the app's Advanced settings and can be r
 
 ## Development
 
-Requires Node.js 24 or later. Run `npm ci`, then `npm test`. Tests use fake GitHub responses and do not replace an end-to-end check with an installed app.
+Requires Node.js 24 or later. Run `npm ci`, then `npm test`. The homepage is a Hono JSX component in `src/homepage.tsx`. Tests use fake GitHub responses and do not replace an end-to-end check with an installed app.
