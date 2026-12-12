@@ -47,7 +47,7 @@ export default {
     }});
     if (url.pathname === '/' && ['GET', 'HEAD'].includes(req.method)) return new Response(req.method === 'HEAD' ? null : Homepage().toString(), {headers: {
       'content-type': 'text/html; charset=utf-8',
-      'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
+      'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; frame-ancestors 'none'; form-action 'none'",
       'x-content-type-options': 'nosniff'
     }});
     if (url.pathname !== '/webhook' || req.method !== 'POST') return new Response('Not found', {status: 404});
