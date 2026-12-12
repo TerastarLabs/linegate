@@ -1,35 +1,61 @@
 import { raw } from 'hono/html';
 
+const install = 'https://github.com/apps/terastarlabs-linegate/installations/new';
 const css = `
-    :root { color-scheme: dark; font-family: system-ui, sans-serif; color: #edf2fb; background: #101722; }
-    * { box-sizing: border-box; }
-    body { margin: 0; line-height: 1.65; }
-    main { max-width: 900px; margin: auto; padding: 48px 24px 64px; }
-    header { display: flex; justify-content: space-between; gap: 24px; align-items: center; margin-bottom: 72px; }
-    a { color: #a5c7ff; text-underline-offset: 4px; }
-    .brand { font-weight: 700; color: #edf2fb; text-decoration: none; }
-    .eyebrow { color: #9cb0cf; font-size: 1rem; margin-bottom: 16px; }
-    h1 { font-size: clamp(2.3rem, 6vw, 4rem); line-height: 1.12; letter-spacing: -.04em; max-width: 780px; margin: 0 0 24px; }
-    .intro { font-size: 1.2rem; color: #bfccdf; max-width: 660px; }
-    .actions { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; margin: 32px 0 60px; }
-    .button { background: #a5c7ff; color: #101722; border-radius: 8px; padding: 12px 20px; text-decoration: none; font-weight: 700; }
-    section { border-top: 1px solid #334055; padding-top: 24px; margin-top: 32px; }
-    h2 { font-size: 1.4rem; margin: 0 0 16px; }
-    code { background: #202d40; border-radius: 4px; padding: 2px 5px; font-size: .95em; overflow-wrap: anywhere; }
-    p, li { color: #bfccdf; }
-    .code-example { border: 1px solid #334055; border-radius: 12px; overflow: hidden; background: #182334; }
-    .code-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 10px 20px; border-bottom: 1px solid #334055; color: #9cb0cf; font-size: .9rem; }
-    .code-copy { color: #edf2fb; background: #202d40; border: 1px solid #557caf; border-radius: 6px; padding: 6px 12px; font: inherit; cursor: pointer; }
-    .copy-feedback { color: #bfccdf; font-size: .9rem; min-height: 1.65em; margin: 8px 0 0; }
-    .yaml-key { color: #a5c7ff; }
-    .yaml-string { color: #b8dfaa; }
-    .yaml-number { color: #f4c68b; }
-    .yaml-comment { color: #9cb0cf; }
-    pre { margin: 0; background: #182334; padding: 20px; overflow-x: auto; line-height: 1.5; }
-    pre code { background: none; padding: 0; overflow-wrap: normal; }
-    footer { margin-top: 48px; color: #9cb0cf; }
-    a:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
-    @media (max-width: 540px) { header { margin-bottom: 48px; align-items: start; } main { padding-top: 28px; } }
+:root{font-family:Inter,ui-sans-serif,system-ui,sans-serif;color:#142c31;background:#fafbf6;line-height:1.55;--ink:#10292e;--mint:#b4f799}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,pre{margin:0}
+a{color:inherit;text-underline-offset:5px}
+a:hover{opacity:.8}
+.wrap{width:min(1120px,89%);margin:auto}
+header{background:var(--ink);color:white}
+nav,.brand,.row,footer,.actions{display:flex;align-items:center;gap:22px}
+nav,footer{justify-content:space-between;padding:24px 0}
+nav{border-bottom:1px solid #ffffff25}
+nav a,footer a{font-weight:600;font-size:15px;text-decoration:none}
+.brand{gap:10px;font-size:23px;letter-spacing:-1px;font-weight:750}
+.hero,.split{display:grid;grid-template-columns:1.12fr 1fr;gap:7%;align-items:center;padding:86px 0 100px}
+h1,h2,h3{line-height:1.08;letter-spacing:-.045em;text-wrap:balance}
+h1{font-size:clamp(42px,5vw,68px)}
+h2{font-size:clamp(34px,4vw,52px)}
+h3{font-size:22px;margin-bottom:10px}
+.intro{font-size:19px;color:#c5d8d8;margin:24px 0 32px;max-width:490px}
+.button{background:var(--mint);color:var(--ink);border-radius:9px;padding:14px 20px;font-weight:750;text-decoration:none;display:inline-block}
+.kicker,small,pre,code,.number{font-family:ui-monospace,monospace}
+.kicker{font-size:13px;letter-spacing:.11em;font-weight:bold;text-transform:uppercase;color:#34725b;margin-bottom:18px}
+header .kicker{color:var(--mint)}
+.stage{position:relative;isolation:isolate;padding:34px 12px;background:radial-gradient(#507074 1px,transparent 1px) center/17px 17px}
+.card{color:var(--ink);position:relative;background:#fff;border-radius:17px;padding:28px;box-shadow:0 12px 35px #0003}
+.card:before,.card:after{content:"";position:absolute;inset:0;border-radius:inherit;background:#84bcfa;transform:rotate(-6deg);z-index:-2}
+.card:after{background:var(--mint);transform:rotate(4deg);z-index:-1}
+small,.number{color:#55656b;font-size:14px}
+.card h3{margin:14px 0 22px;font-size:24px}
+fieldset{margin:0;border:0;padding:0;min-width:0}
+legend{font-size:14px;margin-bottom:10px;padding:0}
+.pill{position:relative;display:inline-flex;align-items:center;gap:8px;background:#f1f4f5;border:1px dashed #9aacb0;color:#3e535a;border-radius:25px;padding:5px 11px;font-size:14px;font-weight:650;cursor:pointer;margin:0 6px 8px 0}
+.pill input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;cursor:pointer}
+.pill:after{content:"+"}
+.pill:has(:checked){background:#ffeadb;color:#903404;border:1px solid #f1b595}
+.pill:has(:checked):after{content:"×"}
+.pill:has(:focus-visible),a:focus-visible{outline:3px solid #579af2;outline-offset:4px}
+.result{display:flex;align-items:center;gap:12px;margin-top:18px;border-top:1px solid #e0e7e8;padding-top:20px}
+.result span{font-size:14px;display:block;color:#56686b}
+.result:before{content:"✓";background:#168154;color:white;font-weight:bold;border-radius:50%;width:24px;text-align:center;flex:none}
+fieldset:has(input:checked) + .result:before{content:"×";background:#c3322a}
+.result .blocked,fieldset:has(input:checked) + .result .clear{display:none}
+fieldset:has(input:checked) + .result .blocked{display:block}
+section{padding:72px 0;border-bottom:1px solid #d6dfdb}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin-top:40px}
+.number{display:inline-block;color:#235941;background:#def3d6;border-radius:7px;padding:5px 10px;margin-bottom:18px}
+main p,li{color:#435b60}
+code{font-size:.92em;overflow-wrap:anywhere}
+.split{padding:72px 0;align-items:start}
+.split p{margin:20px 0}
+pre{background:var(--ink);color:#ceefde;padding:24px;border-radius:14px;overflow:auto;font-size:15px}
+main .split>*{min-width:0}.code-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px}
+.code-copy{border:0;border-radius:6px;padding:7px 14px;background:var(--mint);color:var(--ink);cursor:pointer;font-weight:bold}
+.yaml-key{color:#9acaff}.yaml-number{color:#ffcd98}.yaml-comment{color:#abc2cb}.yaml-string{color:var(--mint)}
+@media(max-width:850px){.hero,.split,.steps{grid-template-columns:1fr;gap:36px}.hero,section,.split{padding:48px 0}.stage{max-width:520px;width:100%;margin:auto}.card{padding:20px}.row,.actions{gap:14px;flex-wrap:wrap}.actions{font-size:15px}.row a:first-child{display:none}.brand{font-size:20px}nav{padding:18px 0}pre{min-width:0;font-size:13px}.steps{margin-top:28px}.number{margin-bottom:10px}}
 `;
 
 const exampleYaml = `# .github/linegate.yaml
@@ -65,44 +91,171 @@ export function Homepage() {
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>Linegate — Keep agent docs on a budget</title>
-          <meta name="description" content="Keep agent instructions short with line budgets for CLAUDE.md, AGENTS.md, and specs. Require the Linegate check to catch over-budget files before they merge." />
-          <style>{css}</style>
+          <meta
+            name="description"
+            content="Keep agent instructions short with line budgets for CLAUDE.md, AGENTS.md, and specs. Require the Linegate check to catch over-budget files before they merge."
+          />
+          <link rel="canonical" href="https://linegate.terastar.net/" />
+          <style>{raw(css)}</style>
           <script src="/copy.js" defer></script>
         </head>
         <body>
-          <main>
-            <header>
-              <a class="brand" href="/">TerastarLabs Linegate</a>
-              <a href="https://github.com/TerastarLabs/linegate">Source {'&'} docs</a>
-            </header>
-            <div class="eyebrow">A GitHub App for agent docs</div>
-            <h1>Keep agent docs on a budget.</h1>
-            <p class="intro">Agents keep adding instructions. Linegate sets a line budget for your docs. Require its check, and over-budget files need trimming before they merge.</p>
-            <div class="actions">
-              <a class="button" href="https://github.com/apps/terastarlabs-linegate/installations/new">Install on GitHub</a>
-              <a href="https://github.com/TerastarLabs/linegate#deploy-and-install">Read the setup guide</a>
-            </div>
-            <section>
-              <h2>Less context. More focus.</h2>
-              <p>Start with 50 lines per <code>AGENTS.md</code>. Each <code>CLAUDE.md</code> gets one line so it contains just <code>@AGENTS.md</code>, keeping instructions in one place. Set your own budgets for instructions, specs, and diagrams.</p>
-            </section>
-            <section>
-              <h2>Keep your specs from growing out of control.</h2>
-              <p>One shared 2,500-line budget across all specs, plus 250–500 lines of Mermaid diagrams.</p>
-              <div class="code-example">
-                <div class="code-toolbar">
-                  <span>YAML · .github/linegate.yaml</span>
-                  <button class="code-copy" id="copy-yaml" type="button" aria-label="Copy YAML configuration" hidden>Copy</button>
+          <header>
+            <div class="wrap">
+              <nav>
+                <a class="brand" href="/">
+                  <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+                    <path fill="#84bcfa" d="M2 9h21l12 12-12 12H2Z" />
+                    <path fill="#b4f799" stroke="#10292e" stroke-width="2" d="M1 3h21l12 12-12 12H1Z" />
+                    <circle fill="#10292e" cx="23" cy="15" r="3" />
+                  </svg>
+                  Linegate
+                </a>
+                <div class="row">
+                  <a href="#setup">Setup</a>
+                  <a href="#config">Configuration</a>
                 </div>
-                <pre><code id="yaml-example" class="language-yaml">{exampleYaml.split(/(#[^\n]*|"[^"\n]*"|\b\d+\b|\b[A-Za-z]+(?=:))/g).map((token) => {
-                  const kind = token.startsWith('#') ? 'comment' : token.startsWith('"') ? 'string' : /^\d+$/.test(token) ? 'number' : /^[A-Za-z]+$/.test(token) ? 'key' : null;
-                  return kind ? <span class={`yaml-${kind}`}>{token}</span> : token;
-                })}</code></pre>
+              </nav>
+              <div class="hero">
+                <div>
+                  <div class="kicker">GitHub App by TerastarLabs</div>
+                  <h1>Keep agent docs on a budget.</h1>
+                  <p class="intro">
+                    Keep instructions short across every directory. Linegate checks agent docs, specs and
+                    diagrams on pull requests and flags files that need a trim.
+                  </p>
+                  <div class="actions">
+                    <a class="button" href={install}>
+                      Install on GitHub ↗
+                    </a>
+                    <a href="#setup">How it works</a>
+                  </div>
+                </div>
+                <div class="stage">
+                  <div class="card">
+                    <small>Example pull request · #42</small>
+                    <h3>Update AGENTS.md</h3>
+                    <fieldset style="margin-top:16px">
+                      <legend>Start with 44 lines and a 50-line limit.</legend>
+                      <label class="pill">
+                        <input type="checkbox" checked /> Add 12 lines
+                      </label>
+                    </fieldset>
+                    <div class="result" role="status">
+                      <div>
+                        <strong>Line budget</strong>
+                        <span class="blocked">56 / 50 lines · Trim 6 lines to pass</span>
+                        <span class="clear">44 / 50 lines · 6 lines available</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
+            </div>
+          </header>
+          <main class="wrap">
+            <section id="setup">
+              <div class="kicker">Setup</div>
+              <h2>Catch long docs before merge</h2>
+              <div class="steps">
+                <div>
+                  <span class="number">01</span>
+                  <h3>Choose repositories</h3>
+                  <p>
+                    Install Linegate on GitHub. The defaults apply immediately, without a workflow file or
+                    repository secrets.
+                  </p>
+                </div>
+                <div>
+                  <span class="number">02</span>
+                  <h3>Open a pull request</h3>
+                  <p>
+                    Linegate checks the files at the PR head commit. Look for <b>Line budget</b> in the checks
+                    summary to see the first error.
+                  </p>
+                </div>
+                <div>
+                  <span class="number">03</span>
+                  <h3>Require the status</h3>
+                  <p>
+                    Select <b>Line budget</b> from <b>TerastarLabs Linegate</b> in your branch rules to
+                    prevent over-budget changes from merging.
+                  </p>
+                </div>
+              </div>
             </section>
-            <footer>No workflow files or repository secrets needed. <a href="https://github.com/TerastarLabs/linegate#configuration">Configure budgets</a> · <a href="https://github.com/TerastarLabs/linegate">Open source</a></footer>
+            <section class="split">
+              <div>
+                <div class="kicker">Defaults</div>
+                <h2>One place for instructions</h2>
+              </div>
+              <div>
+                <h3>50 lines per AGENTS.md</h3>
+                <p>Each directory gets its own allowance. Blank lines count. Missing files are fine.</p>
+                <h3>1 line per CLAUDE.md</h3>
+                <p>
+                  Use that line for <code>@AGENTS.md</code> to share instructions across tools.
+                </p>
+              </div>
+            </section>
+            <section class="split" id="config">
+              <div>
+                <div class="kicker">Configuration</div>
+                <h2>Give specs a shared budget</h2>
+                <p>
+                  This example allows 2,500 lines of prose across all specs, plus 250–500 lines of Mermaid
+                  diagrams.
+                </p>
+                <p>
+                  A configuration file replaces the defaults. Include your agent docs as separate groups to
+                  keep their limits.
+                </p>
+                <a href="https://github.com/TerastarLabs/linegate#configuration">Configure budgets ↗</a>
+              </div>
+              <div>
+                <div class="code-example">
+                  <div class="code-toolbar">
+                    <span>YAML · .github/linegate.yaml</span>
+                    <button
+                      class="code-copy"
+                      id="copy-yaml"
+                      type="button"
+                      aria-label="Copy YAML configuration"
+                      hidden
+                    >
+                      Copy
+                    </button>
+                  </div>
+                  <pre>
+                    <code id="yaml-example" class="language-yaml">
+                      {exampleYaml.split(/(#[^\n]*|"[^"\n]*"|\b\d+\b|\b[A-Za-z]+(?=:))/g).map((token) => {
+                        const kind = token.startsWith('#')
+                          ? 'comment'
+                          : token.startsWith('"')
+                            ? 'string'
+                            : /^\d+$/.test(token)
+                              ? 'number'
+                              : /^[A-Za-z]+$/.test(token)
+                                ? 'key'
+                                : null;
+                        return kind ? <span class={`yaml-${kind}`}>{token}</span> : token;
+                      })}
+                    </code>
+                  </pre>
+                </div>
+                <p class="copy-feedback" id="copy-feedback" role="status" aria-live="polite"></p>
+              </div>
+            </section>
           </main>
+          <div class="wrap">
+            <footer>
+              <strong>TerastarLabs / Linegate</strong>
+              <a href="https://github.com/TerastarLabs/linegate">Source {'&'} docs</a>
+              <a class="button" href={install}>
+                Install on GitHub ↗
+              </a>
+            </footer>
+          </div>
         </body>
       </html>
     </>
