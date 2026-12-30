@@ -16,3 +16,22 @@ test('the worker serves the TSX homepage as HTML and handles HEAD', async () => 
   assert.equal(head.status, 200);
   assert.equal(await head.text(), '');
 });
+
+test('the app navigation matches the Terastar Labs directory and marks Linegate as current', async () => {
+  const response = await worker.fetch(new Request('https://linegate.example/'));
+  const html = await response.text();
+  const family = html.match(/<div class="family">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(family);
+  assert.deepEqual([...family.matchAll(/href="([^"]+)"/g)].map(match => match[1]), [
+    'https://terastar.net/',
+    'https://focusvigil.com/',
+    'https://labelgate.terastar.net/',
+    'https://ownergate.terastar.net/',
+    'https://linegate.terastar.net/',
+  ]);
+  assert.equal(family.match(/aria-current=/g)?.length, 1);
+  assert.match(family, /aria-current="page">Linegate</);
+  assert.match(html, /--linegate:#c8afff/);
+  assert.match(html, /--accent:var\(--linegate\)/);
+  assert.match(html, /fill%3D%22%23c8afff%22/);
+});
