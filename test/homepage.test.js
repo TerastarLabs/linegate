@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import worker from '../src/index.js';
 
 test('the worker serves the TSX homepage as HTML and handles HEAD', async () => {
@@ -35,4 +36,17 @@ test('the app navigation matches the Terastar Labs directory and marks Linegate 
   assert.match(html, /--linegate:#c8afff/);
   assert.match(html, /--accent:var\(--linegate\)/);
   assert.match(html, /fill%3D%22%23c8afff%22/);
+});
+
+test('shared links show a preview image that exists, and the footer links to the privacy policy', async () => {
+  const html = await (await worker.fetch(new Request('https://linegate.example/'))).text();
+  assert.match(html, /<meta property="og:title" content="Linegate[^"]+"/);
+  assert.match(html, /<meta property="og:description" content="[^"]+"/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/linegate\.terastar\.net\/"/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image"/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/linegate\.terastar\.net\/social\.png"/);
+  assert.match(html, /<footer>[\s\S]*href="https:\/\/terastar\.net\/linegate\/privacy"/);
+  const image = readFileSync(new URL('../public/social.png', import.meta.url));
+  assert.equal(image.toString('latin1', 1, 4), 'PNG');
+  assert.deepEqual([image.readUInt32BE(16), image.readUInt32BE(20)], [1200, 630]);
 });

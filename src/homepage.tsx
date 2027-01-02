@@ -137,6 +137,10 @@ if (navigator.clipboard?.writeText) {
 }
 `;
 
+const title = 'Linegate — Keep agent docs on a budget';
+const description =
+  'Keep agent instructions short with line budgets for CLAUDE.md, AGENTS.md, and specs. Require the Linegate check to catch over-budget files before they merge.';
+
 export function Homepage() {
   return (
     <>
@@ -145,11 +149,18 @@ export function Homepage() {
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
-          <title>Linegate — Keep agent docs on a budget</title>
-          <meta
-            name="description"
-            content="Keep agent instructions short with line budgets for CLAUDE.md, AGENTS.md, and specs. Require the Linegate check to catch over-budget files before they merge."
-          />
+          <title>{title}</title>
+          <meta name="description" content={description} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="Linegate by Terastar Labs" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content="https://linegate.terastar.net/" />
+          <meta property="og:image" content="https://linegate.terastar.net/social.png" />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content="Linegate: a pull request that takes AGENTS.md to 56 lines, 6 over its 50-line budget" />
+          <meta name="twitter:card" content="summary_large_image" />
           <link rel="canonical" href="https://linegate.terastar.net/" />
           <link rel="icon" type="image/svg+xml" href={icon} />
           <style>{raw(css)}</style>
@@ -315,6 +326,7 @@ export function Homepage() {
             <footer>
               <strong>Linegate by Terastar Labs</strong>
               <a href="https://github.com/TerastarLabs/linegate">Source {'&'} docs</a>
+              <a href="https://terastar.net/linegate/privacy">Privacy</a>
               <a class="button" href={install}>
                 Install on GitHub ↗
               </a>
